@@ -1,24 +1,47 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { createContext, useState } from "react";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import Studentlist from "./studentlist";
+import Favourite from "./favourite";
+
+export const StudentContext = createContext();
+
+const students = [
+  { id: 1, name: "Arun", roll: "101" },
+  { id: 2, name: "Kamal", roll: "102" },
+  { id: 3, name: "Saman", roll: "103" },
+  { id: 4, name: "Nimal", roll: "104" },
+];
 
 function App() {
+  const [favourites, setFavourites] = useState([]);
+
+  const addToFavourite = (student) => {
+    if (!favourites.find((item) => item.id === student.id)) {
+      setFavourites([...favourites, student]);
+    }
+  };
+
+  
+  const removeFromFavourite = (id) => {
+    setFavourites(favourites.filter((student) => student.id !== id));
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <StudentContext.Provider value={{ favourites, addToFavourite, removeFromFavourite, students }}>
+      <BrowserRouter>
+        <div style={{ padding: "20px" }}>
+          <nav style={{ marginBottom: "20px" }}>
+            <Link to="/">Student List</Link> |{" "}
+            <Link to="/favourite">Favourite Students</Link>
+          </nav>
+
+          <Routes>
+            <Route path="/" element={<Studentlist />} />
+            <Route path="/favourite" element={<Favourite />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </StudentContext.Provider>
   );
 }
 
